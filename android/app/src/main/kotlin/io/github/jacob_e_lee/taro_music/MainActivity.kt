@@ -13,6 +13,13 @@ class MainActivity : FlutterActivity() {
         prewarmedWebView = YtmWebView(this)
     }
 
+    // The window asks for 60 Hz by default, which caps scrolling and drags on a 90/120 Hz screen.
+    override fun onResume() {
+        super.onResume()
+        val best = display?.supportedModes?.maxOfOrNull { it.refreshRate } ?: return
+        window.attributes = window.attributes.also { it.preferredRefreshRate = best }
+    }
+
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
         flutterEngine.plugins.add(YtmWebViewPlugin())

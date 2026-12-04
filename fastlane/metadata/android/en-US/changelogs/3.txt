@@ -1,3 +1,6 @@
 - The full player's cover art is now square
 - Back closes up next, lyrics or related before closing the player
 - Fixed the mini player's cover disappearing or animating at the wrong size around those panels
+- Much smoother dragging and scrolling: full 90/120 Hz refresh rate, and a slow YouTube style rule removed
+- GitHub releases now list what changed in each version
+- README download section and a wiki page about the app

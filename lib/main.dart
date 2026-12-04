@@ -1,5 +1,8 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
+import 'package:flutter/gestures.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -127,11 +130,28 @@ class _YtmScreenState extends State<_YtmScreen> with SingleTickerProviderStateMi
               SafeArea(
                 top: false,
                 bottom: false,
-                child: AndroidView(
+                // Hybrid Composition: the WebView is a real view drawn by Android at the display's
+                // refresh rate and gets touches directly. AndroidView's texture mode capped it at 60 Hz.
+                child: PlatformViewLink(
                   viewType: 'ytm_webview',
-                  onPlatformViewCreated: (id) {
-                    _web = MethodChannel('io.github.jacob_e_lee.taro_music/ytm_webview/$id');
-                    _watchPage();
+                  surfaceFactory: (context, controller) => AndroidViewSurface(
+                    controller: controller as AndroidViewController,
+                    gestureRecognizers: const <Factory<OneSequenceGestureRecognizer>>{},
+                    hitTestBehavior: PlatformViewHitTestBehavior.opaque,
+                  ),
+                  onCreatePlatformView: (params) {
+                    return PlatformViewsService.initSurfaceAndroidView(
+                      id: params.id,
+                      viewType: 'ytm_webview',
+                      layoutDirection: TextDirection.ltr,
+                      onFocus: () => params.onFocusChanged(true),
+                    )
+                      ..addOnPlatformViewCreatedListener(params.onPlatformViewCreated)
+                      ..addOnPlatformViewCreatedListener((id) {
+                        _web = MethodChannel('io.github.jacob_e_lee.taro_music/ytm_webview/$id');
+                        _watchPage();
+                      })
+                      ..create();
                   },
                 ),
               ),

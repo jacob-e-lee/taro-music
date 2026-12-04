@@ -106,3 +106,7 @@ The page-level lessons (Trusted Types, Polymer ghost clicks, why the player shee
 - With the keyboard open, text boxes low on the screen (such as the "New playlist" box) can end up behind it.
 - Portrait only for the custom player sheet. Landscape keeps YouTube's own animations.
 - Android only.
+
+**Refresh rate.** The WebView is embedded with Hybrid Composition (`PlatformViewLink` in `lib/main.dart`), not texture-mode `AndroidView`, so Android draws it directly. `MainActivity.onResume` also sets the window's `preferredRefreshRate` to the display's highest, because the window otherwise asked for 60 Hz and capped scrolling and drags on a 120 Hz phone.
+
+**Style recalc.** YouTube's player CSS contains `.ytp-volume-area:has(> .ytp-mute-button[style*="display: none"])`, which Chromium re-checks on every inline style write anywhere, so each frame of the sheet drag cost ~16 ms of style recalc (15k elements) and the drag ran well under the display rate. `purgeSlowCss` in inject.js deletes that rule (it only hides the desktop volume slider). After: drag frames p99 8.6 ms at 120 Hz, no long tasks.

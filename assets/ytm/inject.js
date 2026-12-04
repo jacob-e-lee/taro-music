@@ -123,6 +123,25 @@
     return xhrOpen.apply(this, arguments);
   };
 
+  // YouTube's player CSS has `.ytp-volume-area:has(> .ytp-mute-button[style*="display: none"])`. Chromium
+  // re-checks it on every inline style write on the page, so each write (every frame of a drag) cost
+  // ~16 ms of style recalc over ~15k elements. It only hides the desktop volume slider; drop it.
+  var purged = new WeakSet();
+  function purgeSlowCss() {
+    try {
+      [].forEach.call(document.styleSheets, function (sh) {
+        if (purged.has(sh)) return;
+        var rules;
+        try { rules = sh.cssRules; } catch (e) { return; }  // not readable yet
+        purged.add(sh);
+        for (var i = rules.length - 1; i >= 0; i--) {
+          if (rules[i].selectorText && rules[i].selectorText.indexOf('.ytp-mute-button[style*=') >= 0) sh.deleteRule(i);
+        }
+      });
+    } catch (e) {}
+  }
+  setInterval(purgeSlowCss, 1000);
+
   // ---- Ads: fallback if one slips through. Selectors are unverified. --------
   // Video ads play in the same <video>: mute, speed through, seek to the end.
   addStyle('.video-ads, .ytp-ad-module, .ytp-ad-overlay-container, ' +
